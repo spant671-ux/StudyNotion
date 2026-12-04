@@ -27,7 +27,7 @@ const courseSchema = new mongoose.Schema({
         }
     ],
     price: {
-        price: Number
+        type: Number
     },
     thumbnail: {
         type: String
