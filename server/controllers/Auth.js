@@ -186,7 +186,7 @@ exports.login = async (req, res) => {
       const payload = {
         email: user.email,
         id: user._id,
-        role: user.role,
+        accountType: user.role,
       };
       const token = jwt.sign(payload, process.env.JWT_SECRET, {
         expiresIn: "2h",
@@ -196,7 +196,7 @@ exports.login = async (req, res) => {
 
       //create cookie and send response
       const options = {
-        expires: new Date(Date.now() + 3 * 24 * 600 * 60 * 1000),
+        expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
         httpOnly: true,
       };
 
