@@ -1,6 +1,10 @@
 const User = require("../models/User");
 const OTP = require("../models/OTP");
 const otpGenerator = require("otp-generator");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
+const mailSender = require("../utils/mailSender");
 
 //send OTP
 exports.sendOTP = async (req, res) => {
@@ -157,5 +161,145 @@ exports.signUp = async (req, res) => {
 };
 
 //login
+exports.login = async(req, res) => {
+    try{
+      //get data from req.body
+      const {email, password} = req.body;
+      //validate data
+      if(!email || !password){
+        return res.status(403).json({
+          success: false,
+          message: "All fields are required"
+        });
+      } 
+      //check if user exists
+      const user = await User.findOne({email}).populate("additionalDetails");
+      if(!user){
+        return res.status(401).json({
+          success: false,
+          message: "User is not registered, Please sign up first!"
+        });
+      }
+      //generate JWT after matching password
+      if(await bcrypt.compare(password, user.password)){
+        const payload = {
+          email: user.email,
+          id: user._id,
+          role: user.role
+        }
+        const token = jwt.sign(payload, process.env.JWT_SECRET, {
+          expiresIn: "2h"
+        });
+        user.token = token;
+        user.password = password;
+
+      //create cookie and send response
+      const options = {
+        expires: new Date(Date.now() + 3*24*600*60*1000),
+        httpOnly: true 
+      }
+
+      res.cookie("token", token, options).status(200).json({
+        success: true,
+        token, 
+        user,
+        message: "User logged in successfully!"
+      });
+      }
+      else{
+        return res.status(401).json({
+          success: false,
+          message: "Password is incorrect"
+        });
+      }
+    }
+    catch(error){
+      console.log(error);
+      return res.status(500).json({
+        success: false,
+        message: "Login failed, Please try again!"
+      });
+    }
+}
 
 //change password
+exports.changePassword = async (req, res) => {
+  try {
+    //get user data from req.user
+    const userDetails = await User.findById(req.user.id);
+    if (!userDetails) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found!",
+      });
+    }
+
+    //get data from req.body
+    //get old password, new password, confirm new password
+    const { oldPassword, newPassword, confirmNewPassword } = req.body;
+
+    //validation
+    if (!oldPassword || !newPassword || !confirmNewPassword) {
+      return res.status(403).json({
+        success: false,
+        message: "All fields are required!",
+      });
+    }
+
+    //validate old password
+    const isPasswordMatch = await bcrypt.compare(
+      oldPassword,
+      userDetails.password
+    );
+    if (!isPasswordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Password is incorrect",
+      });
+    }
+
+    //match new password and confirm new password
+    if (newPassword !== confirmNewPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords don't match, Please try again!",
+      });
+    }
+
+    //update password in db
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const updatedUserDetails = await User.findByIdAndUpdate(
+      req.user.id,
+      { password: hashedPassword },
+      { new: true }
+    );
+
+    //send mail Password changed
+    try {
+      const emailResponse = await mailSender(
+        updatedUserDetails.email,
+        "Password for your account has been updated",
+        `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`
+      );
+      console.log("Email sent successfully:", emailResponse.response);
+    } catch (error) {
+      console.log("Error occurred while sending email:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Error occurred while sending email",
+      });
+    }
+
+    //return response
+    return res.status(200).json({
+      success: true,
+      message: "Password updated successfully!",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Error occurred while updating password, Please try again!",
+    });
+  }
+};
