@@ -5,6 +5,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const mailSender = require("../utils/mailSender");
+const Profile = require("../models/Profile");
 
 //send OTP
 exports.sendOTP = async (req, res) => {
@@ -32,10 +33,10 @@ exports.sendOTP = async (req, res) => {
     console.log("OTP Generated: ", otp);
 
     //check unique OTP or not
-    const result = await OTP.findOne({ otp: otp });
+    let result = await OTP.findOne({ otp: otp });
 
     while (result) {
-      otp = otpGenerator(6, {
+      otp = otpGenerator.generate(6, {
         upperCaseAlphabets: false,
         lowerCaseAlphabets: false,
         specialChars: false,
@@ -103,7 +104,7 @@ exports.signUp = async (req, res) => {
     //check user already exists or not
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: "User is already registered!",
       });
@@ -120,7 +121,7 @@ exports.signUp = async (req, res) => {
         success: false,
         message: "OTP not found!",
       });
-    } else if (otp !== recentOtp.otp) {
+    } else if (otp !== recentOtp[0].otp) {
       //Invalid OTP
       return res.status(400).json({
         success: false,
@@ -148,79 +149,77 @@ exports.signUp = async (req, res) => {
     });
     //return response
     return res.status(200).json({
-        success: true,
-        message: "User is registered successfully!".
-        user
+      success: true,
+      message: "User is registered successfully!",
+      user,
     });
   } catch (error) {
     return res.status(500).json({
-        success: false,
-        message: "User cannot be registered, Please try again!"
+      success: false,
+      message: "User cannot be registered, Please try again!",
     });
   }
 };
 
 //login
-exports.login = async(req, res) => {
-    try{
-      //get data from req.body
-      const {email, password} = req.body;
-      //validate data
-      if(!email || !password){
-        return res.status(403).json({
-          success: false,
-          message: "All fields are required"
-        });
-      } 
-      //check if user exists
-      const user = await User.findOne({email}).populate("additionalDetails");
-      if(!user){
-        return res.status(401).json({
-          success: false,
-          message: "User is not registered, Please sign up first!"
-        });
-      }
-      //generate JWT after matching password
-      if(await bcrypt.compare(password, user.password)){
-        const payload = {
-          email: user.email,
-          id: user._id,
-          role: user.role
-        }
-        const token = jwt.sign(payload, process.env.JWT_SECRET, {
-          expiresIn: "2h"
-        });
-        user.token = token;
-        user.password = password;
+exports.login = async (req, res) => {
+  try {
+    //get data from req.body
+    const { email, password } = req.body;
+    //validate data
+    if (!email || !password) {
+      return res.status(403).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+    //check if user exists
+    const user = await User.findOne({ email }).populate("additionalDetails");
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User is not registered, Please sign up first!",
+      });
+    }
+    //generate JWT after matching password
+    if (await bcrypt.compare(password, user.password)) {
+      const payload = {
+        email: user.email,
+        id: user._id,
+        role: user.role,
+      };
+      const token = jwt.sign(payload, process.env.JWT_SECRET, {
+        expiresIn: "2h",
+      });
+      user.token = token;
+      user.password = password;
 
       //create cookie and send response
       const options = {
-        expires: new Date(Date.now() + 3*24*600*60*1000),
-        httpOnly: true 
-      }
+        expires: new Date(Date.now() + 3 * 24 * 600 * 60 * 1000),
+        httpOnly: true,
+      };
 
       res.cookie("token", token, options).status(200).json({
         success: true,
-        token, 
+        token,
         user,
-        message: "User logged in successfully!"
+        message: "User logged in successfully!",
       });
-      }
-      else{
-        return res.status(401).json({
-          success: false,
-          message: "Password is incorrect"
-        });
-      }
-    }
-    catch(error){
-      console.log(error);
-      return res.status(500).json({
+    } else {
+      return res.status(401).json({
         success: false,
-        message: "Login failed, Please try again!"
+        message: "Password is incorrect",
       });
     }
-}
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Login failed, Please try again!",
+    });
+  }
+};
 
 //change password
 exports.changePassword = async (req, res) => {
@@ -234,7 +233,6 @@ exports.changePassword = async (req, res) => {
       });
     }
 
-    //get data from req.body
     //get old password, new password, confirm new password
     const { oldPassword, newPassword, confirmNewPassword } = req.body;
 
@@ -249,7 +247,7 @@ exports.changePassword = async (req, res) => {
     //validate old password
     const isPasswordMatch = await bcrypt.compare(
       oldPassword,
-      userDetails.password
+      userDetails.password,
     );
     if (!isPasswordMatch) {
       return res.status(401).json({
@@ -271,7 +269,7 @@ exports.changePassword = async (req, res) => {
     const updatedUserDetails = await User.findByIdAndUpdate(
       req.user.id,
       { password: hashedPassword },
-      { new: true }
+      { new: true },
     );
 
     //send mail Password changed
@@ -279,7 +277,7 @@ exports.changePassword = async (req, res) => {
       const emailResponse = await mailSender(
         updatedUserDetails.email,
         "Password for your account has been updated",
-        `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`
+        `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`,
       );
       console.log("Email sent successfully:", emailResponse.response);
     } catch (error) {
