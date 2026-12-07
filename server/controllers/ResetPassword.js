@@ -1,100 +1,111 @@
 const User = require("../models/User");
 const mailSender = require("../utils/mailSender");
 const bcrypt = require("bcrypt");
-const crypto = require("crypto");
 
-//reset password token
+// Generate and email a password reset token
 exports.resetPasswordToken = async (req, res) => {
   try {
-    //get email from req.body
+    // Get email from request body
     const email = req.body.email;
-    //check user for this email, email validation
+
+    // Verify user exists for this email
     const user = await User.findOne({ email: email });
     if (!user) {
       return res.json({
         success: false,
-        message: "Your email is not registered with us",
+        message: `No account is registered with ${email}. Please enter a valid registered email.`,
       });
     }
-    //generate token
-    const token = crypto.randomUUID();
-    //update user by adding token and expiration time
+
+    // Generate random reset token
+    const token = crypto.randomBytes(20).toString("hex");
+
+    // Store token and expiry time on user document
     const updatedDetails = await User.findOneAndUpdate(
       { email: email },
       {
         token: token,
-        resetPasswordExpires: Date.now() + 5 * 60 * 1000,
+        resetPasswordExpires: Date.now() + 3600000,
       },
       { new: true }
     );
-    //create url
+    console.log("DETAILS", updatedDetails);
+
+    // Build frontend reset link
     const url = `http://localhost:3000/update-password/${token}`;
-    //send mail containing url
+
+    // Send reset link via email
     await mailSender(
       email,
-      "Password Reset Link",
-      `Password Reset Link: ${url}`
+      "Password Reset",
+      `Your Link for email verification is ${url}. Please click this url to reset your password.`
     );
-    //send response
-    return res.json({
+
+    // Return success response
+    res.json({
       success: true,
-      message: "Please check your email to reset your password!",
+      message:
+        "Password reset email sent successfully. Please check your inbox.",
     });
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({
+    return res.json({
+      error: error.message,
       success: false,
-      message: "Something went wrong while resetting password",
+      message: "Unable to send password reset email. Please try again.",
     });
   }
 };
 
-//reset password
+// Reset password using valid token
 exports.resetPassword = async (req, res) => {
   try {
-    //data fetch
+    // Extract passwords and reset token from request body
     const { password, confirmPassword, token } = req.body;
-    //validation
-    if (password !== confirmPassword) {
+
+    // Check if password and confirm password match
+    if (confirmPassword !== password) {
       return res.json({
         success: false,
-        message: "Password not matching",
+        message: "Password and confirm password do not match.",
       });
     }
-    //get user details from db using token
+
+    // Look up user by reset token
     const userDetails = await User.findOne({ token: token });
-    //if no entry - invalid token
     if (!userDetails) {
       return res.json({
         success: false,
-        message: "Token is invalid",
+        message: "Invalid password reset token.",
       });
     }
-    //token time check
-    if (userDetails.resetPasswordExpires < Date.now()) {
-      return res.json({
+
+    // Verify token has not expired
+    if (!(userDetails.resetPasswordExpires > Date.now())) {
+      return res.status(403).json({
         success: false,
-        message: "Token is expired, regenerate your token",
+        message:
+          "Your password reset token has expired. Please request a new reset link.",
       });
     }
-    //hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-    //update password
+
+    // Hash new password and update user record
+    const encryptedPassword = await bcrypt.hash(password, 10);
     await User.findOneAndUpdate(
       { token: token },
-      { password: hashedPassword },
+      { password: encryptedPassword },
       { new: true }
     );
-    //return response
-    return res.status(200).json({
+
+    // Return success response
+    res.json({
       success: true,
-      message: "Password reset successful!",
+      message: "Your password has been reset successfully.",
     });
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({
+    return res.json({
+      error: error.message,
       success: false,
-      message: "Something went wrong while sending mail to reset password",
+      message: "Unable to update password. Please try again.",
     });
   }
 };
