@@ -77,3 +77,23 @@ exports.updateSection = async (req, res) => {
     });
   }
 };
+
+exports.deleteSection = async (req, res) => {
+  try {
+    //get id - assuming that we are sending id in params
+    const { sectionId } = req.body;
+    //use findByIdAndDelete
+    await Section.findByIdAndDelete(sectionId);
+    //return response
+    return res.status(200).json({
+      success: true,
+      message: "Section deleted successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete section",
+      error: error.message,
+    });
+  }
+};
