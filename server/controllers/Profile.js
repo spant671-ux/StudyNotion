@@ -1,97 +1,110 @@
 const Profile = require("../models/Profile");
 const User = require("../models/User");
 const Course = require("../models/Course");
-
+const { uploadImageToCloudinary } = require("../utils/imageUploader");
+// Method for updating a profile
 exports.updateProfile = async (req, res) => {
   try {
-    //get data
-    const { dateOfBirth = "", about = "", contactNumber, gender } = req.body;
-    //get userID
-    const id = req.user._id;
-    //validation
-    if (!contactNumber || !gender || !id) {
-      return res.status(400).json({
-        success: false,
-        message: "All fields are required",
-      });
-    }
-    //find profile
+    const { dateOfBirth = "", about = "", contactNumber } = req.body;
+    const id = req.user.id;
+
+    // Find the profile by id
     const userDetails = await User.findById(id);
-    const profileId = userDetails.additionalDetails;
-    const profileDetails = await Profile.findById(profileId);
-    //update profile
-    profileDetails.dateOfBirth = dateOfBirth;
-    profileDetails.about = about;
-    profileDetails.gender = gender;
-    profileDetails.contactNumber = contactNumber;
-    await profileDetails.save();
-    //return response
-    return res.status(200).json({
+    const profile = await Profile.findById(userDetails.additionalDetails);
+
+    // Update the profile fields
+    profile.dateOfBirth = dateOfBirth;
+    profile.about = about;
+    profile.contactNumber = contactNumber;
+
+    // Save the updated profile
+    await profile.save();
+
+    return res.json({
       success: true,
-      message: "Profile updated successfully",
-      profileDetails,
+      message: "Profile details updated successfully.",
+      profile,
     });
   } catch (error) {
+    console.log(error);
     return res.status(500).json({
       success: false,
+      message: "Unable to update profile. Please try again.",
       error: error.message,
     });
   }
 };
 
-//deleteAccount
 exports.deleteAccount = async (req, res) => {
   try {
-    //get id
+    // TODO: Find More on Job Schedule
+    // const job = schedule.scheduleJob("10 * * * * *", function () {
+    // 	console.log("The answer to life, the universe, and everything!");
+    // });
+    // console.log(job);
+    // Extract user ID from authenticated token
     const id = req.user.id;
-    //validation
-    const userDetails = await User.findById(id);
-    if (!userDetails) {
+
+    // Verify user exists
+    const user = await User.findById({ _id: id });
+    if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "User account not found.",
       });
     }
-    //delete profile
-    await Profile.findByIdAndDelete({ _id: userDetails.additionalDetails });
-    //unenroll user from all enrolled courses
+
+    // Delete Assosiated Profile with the User
+    await Profile.findByIdAndDelete({ _id: user.additionalDetails });
+
+    // Unenroll User From All the Enrolled Courses
     await Course.updateMany(
       { studentsEnrolled: id },
       { $pull: { studentsEnrolled: id } }
     );
 
-    //delete user
+    // Now Delete User
     await User.findByIdAndDelete({ _id: id });
-    //send response
-    return res.status(200).json({
+
+    // Return confirmation response
+    res.status(200).json({
       success: true,
-      message: "User deleted successfully",
+      message: "User account and associated profile deleted successfully.",
     });
   } catch (error) {
-    return res.status(500).json({
+    console.log(error);
+    res.status(500).json({
       success: false,
-      message: "User cannot be deleted",
+      message: "Unable to delete user account. Please try again.",
     });
   }
 };
 
+// Fetch full profile details for logged-in user
 exports.getAllUserDetails = async (req, res) => {
   try {
-    //get id
+    // Get authenticated user ID
     const id = req.user.id;
-    //validation and get user details
+
+    // Fetch user with populated profile details
     const userDetails = await User.findById(id)
       .populate("additionalDetails")
       .exec();
-    //return response
-    return res.status(200).json({
+    console.log(userDetails);
+
+    // Return user data
+    res.status(200).json({
       success: true,
-      message: "User data fetched successfully",
+      message: "User profile data fetched successfully.",
+      data: userDetails,
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to fetch user details.",
+      error: error.message,
     });
   }
 };
+
+//updateDisplayPicture
