@@ -159,4 +159,50 @@ exports.getAllCourses = async (req, res) => {
   }
 };
 
-//getCourseDetails
+// Fetch full populated details for a single course
+exports.getCourseDetails = async (req, res) => {
+  try {
+    // Extract course ID from request body
+    const { courseId } = req.body;
+
+    // Fetch course with nested instructor, category, reviews, and content details
+    const courseDetails = await Course.find({ _id: courseId })
+      .populate({
+        path: "instructor",
+        populate: {
+          path: "additionalDetails",
+        },
+      })
+      .populate("category")
+      .populate("ratingAndReviews")
+      .populate({
+        path: "courseContent",
+        populate: {
+          path: "subSection",
+        },
+      })
+      .exec();
+
+    // Return 400 if no matching course was found
+    if (!courseDetails || courseDetails.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Could not find the course with ID: ${courseId}.`,
+      });
+    }
+
+    // Return populated course details
+    return res.status(200).json({
+      success: true,
+      message: "Course details fetched successfully.",
+      data: courseDetails,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch course details. Please try again.",
+      error: error.message,
+    });
+  }
+};
