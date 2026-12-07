@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+
+// Define the Tag schema
 const tagsSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -13,4 +15,5 @@ const tagsSchema = new mongoose.Schema({
   },
 });
 
+// Export the Tag model
 module.exports = mongoose.model("Tag", tagsSchema);
