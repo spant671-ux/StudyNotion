@@ -1,17 +1,12 @@
 const mongoose = require("mongoose");
-const subSectionSchema = new mongoose.Schema({
-  title: {
-    type: String,
-  },
-  timeDuration: {
-    type: String,
-  },
-  description: {
-    type: String,
-  },
-  videoUrl: {
-    type: String,
-  },
+
+// Define the SubSection schema
+const SubSectionSchema = new mongoose.Schema({
+  title: { type: String },
+  timeDuration: { type: String },
+  description: { type: String },
+  videoUrl: { type: String },
 });
 
-module.exports = mongoose.model("SubSection", subSectionSchema);
+// Export the SubSection model
+module.exports = mongoose.model("SubSection", SubSectionSchema);
