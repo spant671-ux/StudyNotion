@@ -1,10 +1,12 @@
 const mongoose = require("mongoose");
+
+// Define the CourseProgress schema
 const courseProgress = new mongoose.Schema({
   courseID: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Course",
   },
-  completedVideo: [
+  completedVideos: [
     {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SubSection",
@@ -12,4 +14,5 @@ const courseProgress = new mongoose.Schema({
   ],
 });
 
-module.exports = mongoose.model("CourseProgress", courseProgress);
+// Export the CourseProgress model
+module.exports = mongoose.model("courseProgress", courseProgress);
