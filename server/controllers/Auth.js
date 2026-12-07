@@ -247,7 +247,7 @@ exports.changePassword = async (req, res) => {
     //validate old password
     const isPasswordMatch = await bcrypt.compare(
       oldPassword,
-      userDetails.password,
+      userDetails.password
     );
     if (!isPasswordMatch) {
       return res.status(401).json({
@@ -269,7 +269,7 @@ exports.changePassword = async (req, res) => {
     const updatedUserDetails = await User.findByIdAndUpdate(
       req.user.id,
       { password: hashedPassword },
-      { new: true },
+      { new: true }
     );
 
     //send mail Password changed
@@ -277,7 +277,7 @@ exports.changePassword = async (req, res) => {
       const emailResponse = await mailSender(
         updatedUserDetails.email,
         "Password for your account has been updated",
-        `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`,
+        `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`
       );
       console.log("Email sent successfully:", emailResponse.response);
     } catch (error) {
