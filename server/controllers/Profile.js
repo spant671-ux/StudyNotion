@@ -107,4 +107,76 @@ exports.getAllUserDetails = async (req, res) => {
   }
 };
 
-//updateDisplayPicture
+// Update user's profile display picture
+exports.updateDisplayPicture = async (req, res) => {
+  try {
+    // Extract uploaded image file and authenticated user ID
+    const displayPicture = req.files.displayPicture;
+    const userId = req.user.id;
+
+    // Upload resized image to Cloudinary
+    const image = await uploadImageToCloudinary(
+      displayPicture,
+      process.env.FOLDER_NAME,
+      1000,
+      1000
+    );
+    console.log(image);
+
+    // Update user's image URL in database
+    const updatedProfile = await User.findByIdAndUpdate(
+      { _id: userId },
+      { image: image.secure_url },
+      { new: true }
+    );
+
+    // Return updated user profile
+    res.send({
+      success: true,
+      message: "Profile display picture updated successfully.",
+      data: updatedProfile,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update display picture. Please try again.",
+      error: error.message,
+    });
+  }
+};
+
+// Fetch all courses the authenticated user is enrolled in
+exports.getEnrolledCourses = async (req, res) => {
+  try {
+    // Get authenticated user ID
+    const userId = req.user.id;
+
+    // Fetch user document with populated enrolled courses
+    const userDetails = await User.findOne({
+      _id: userId,
+    })
+      .populate("courses")
+      .exec();
+
+    // Return 400 if user does not exist
+    if (!userDetails) {
+      return res.status(400).json({
+        success: false,
+        message: `Could not find user with ID: ${userId}.`,
+      });
+    }
+
+    // Return list of enrolled courses
+    return res.status(200).json({
+      success: true,
+      message: "Enrolled courses fetched successfully.",
+      data: userDetails.courses,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch enrolled courses. Please try again.",
+      error: error.message,
+    });
+  }
+};
