@@ -1,22 +1,24 @@
 const Section = require("../models/Section");
 const Course = require("../models/Course");
-
+// CREATE a new section
 exports.createSection = async (req, res) => {
   try {
-    //data fetch
+    // Extract the required properties from the request body
     const { sectionName, courseId } = req.body;
-    //data validation
+
+    // Validate the input
     if (!sectionName || !courseId) {
       return res.status(400).json({
-        success: false.valueOf,
-        message: "Missing Properties",
+        success: false,
+        message: "Section name and course ID are required.",
       });
     }
-    //create section
+
+    // Create a new section with the given name
     const newSection = await Section.create({ sectionName });
-    //update course with section ObjectID
-    //use populate to replace sections/ subsections both in the updatedcoursedetails
-    const updatedCourseDetails = await Course.findByIdAndUpdate(
+
+    // Add the new section to the course's content array
+    const updatedCourse = await Course.findByIdAndUpdate(
       courseId,
       {
         $push: {
@@ -32,68 +34,70 @@ exports.createSection = async (req, res) => {
         },
       })
       .exec();
-    //return response
-    return res.status(200).json({
+
+    // Return the updated course object in the response
+    res.status(200).json({
       success: true,
-      message: "Section created successfully",
-      updatedCourseDetails,
+      message: "Course section created successfully.",
+      updatedCourse,
     });
   } catch (error) {
-    return res.status(500).json({
+    // Handle errors
+    res.status(500).json({
       success: false,
-      message: "Unable to create section",
+      message: "Unable to create section. Please try again.",
       error: error.message,
     });
   }
 };
 
+// UPDATE a section
 exports.updateSection = async (req, res) => {
   try {
-    //data input
+    // Extract updated name and section ID
     const { sectionName, sectionId } = req.body;
-    //data validation
-    if (!sectionName || !sectionId) {
-      return res.status(400).json({
-        success: false.valueOf,
-        message: "Missing Properties",
-      });
-    }
-    //update data
-    const section = await Section.findById(
+
+    // Update section in database
+    const section = await Section.findByIdAndUpdate(
       sectionId,
       { sectionName },
       { new: true }
     );
-    //return res
-    return res.status(200).json({
+
+    // Return updated section response
+    res.status(200).json({
       success: true,
-      message: "Section updated successfully!",
+      message: "Course section updated successfully.",
+      data: section,
     });
   } catch (error) {
-    return res.status(500).json({
+    console.error("Error updating section:", error);
+    res.status(500).json({
       success: false,
-      message: "Unable to create section",
-      error: error.message,
+      message: "Unable to update section. Please try again.",
     });
   }
 };
 
+// DELETE a section
 exports.deleteSection = async (req, res) => {
   try {
-    //get id - assuming that we are sending id in params
-    const { sectionId } = req.body;
-    //use findByIdAndDelete
+    // Extract section ID from route params
+    const { sectionId } = req.params;
+
+    // Delete section by ID
     await Section.findByIdAndDelete(sectionId);
-    //return response
-    return res.status(200).json({
+
+    // Return confirmation response
+    res.status(200).json({
       success: true,
-      message: "Section deleted successfully",
+      message: "Course section deleted successfully.",
     });
   } catch (error) {
-    return res.status(500).json({
+    console.error("Error deleting section:", error);
+    res.status(500).json({
       success: false,
-      message: "Unable to delete section",
-      error: error.message,
+      message: "Unable to delete section. Please try again.",
     });
   }
 };
