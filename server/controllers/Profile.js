@@ -5,21 +5,45 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader");
 // Method for updating a profile
 exports.updateProfile = async (req, res) => {
   try {
-    const { dateOfBirth = "", about = "", contactNumber } = req.body;
+    // Extract profile fields from request body
+    const { dateOfBirth, about, contactNumber, gender } = req.body;
     const id = req.user.id;
 
     // Find the profile by id
     const userDetails = await User.findById(id);
-    const profile = await Profile.findById(userDetails.additionalDetails);
+    if (!userDetails) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found.",
+      });
+    }
 
-    // Update the profile fields
-    profile.dateOfBirth = dateOfBirth;
-    profile.about = about;
-    profile.contactNumber = contactNumber;
+    const profile = await Profile.findById(userDetails.additionalDetails);
+    if (!profile) {
+      return res.status(404).json({
+        success: false,
+        message: "Profile not found.",
+      });
+    }
+
+    // Update only the fields provided in the request
+    if (dateOfBirth !== undefined) {
+      profile.dateOfBirth = dateOfBirth;
+    }
+    if (about !== undefined) {
+      profile.about = about;
+    }
+    if (contactNumber !== undefined) {
+      profile.contactNumber = contactNumber;
+    }
+    if (gender !== undefined) {
+      profile.gender = gender;
+    }
 
     // Save the updated profile
     await profile.save();
 
+    // Return updated profile response
     return res.json({
       success: true,
       message: "Profile details updated successfully.",

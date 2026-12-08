@@ -21,7 +21,7 @@ exports.createCourse = async (req, res) => {
     } = req.body;
 
     // Get thumbnail image from request files
-    const thumbnail = req.files.thumbnailImage;
+    const thumbnail = req.files?.thumbnailImage;
 
     // Check if any of the required fields are missing
     if (
@@ -44,10 +44,8 @@ exports.createCourse = async (req, res) => {
       status = "Draft";
     }
 
-    // Check if the user is an instructor
-    const instructorDetails = await User.findById(userId, {
-      accountType: "Instructor",
-    });
+    // Find instructor user document
+    const instructorDetails = await User.findById(userId);
 
     if (!instructorDetails) {
       return res.status(404).json({
@@ -102,7 +100,7 @@ exports.createCourse = async (req, res) => {
       { _id: category },
       {
         $push: {
-          course: newCourse._id,
+          courses: newCourse._id,
         },
       },
       { new: true }
@@ -137,7 +135,7 @@ exports.getAllCourses = async (req, res) => {
         thumbnail: true,
         instructor: true,
         ratingAndReviews: true,
-        studentsEnroled: true,
+        studentsEnrolled: true,
       }
     )
       .populate("instructor")

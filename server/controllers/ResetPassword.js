@@ -1,12 +1,21 @@
 const User = require("../models/User");
 const mailSender = require("../utils/mailSender");
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 
 // Generate and email a password reset token
 exports.resetPasswordToken = async (req, res) => {
   try {
     // Get email from request body
     const email = req.body.email;
+
+    // Validate email presence
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide an email address.",
+      });
+    }
 
     // Verify user exists for this email
     const user = await User.findOne({ email: email });
@@ -62,6 +71,14 @@ exports.resetPassword = async (req, res) => {
     // Extract passwords and reset token from request body
     const { password, confirmPassword, token } = req.body;
 
+    // Validate required fields
+    if (!password || !confirmPassword || !token) {
+      return res.status(400).json({
+        success: false,
+        message: "Password, confirm password, and reset token are required.",
+      });
+    }
+
     // Check if password and confirm password match
     if (confirmPassword !== password) {
       return res.json({
@@ -88,11 +105,15 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    // Hash new password and update user record
+    // Hash new password, update user record, and invalidate reset token
     const encryptedPassword = await bcrypt.hash(password, 10);
     await User.findOneAndUpdate(
       { token: token },
-      { password: encryptedPassword },
+      {
+        password: encryptedPassword,
+        token: undefined,
+        resetPasswordExpires: undefined,
+      },
       { new: true }
     );
 

@@ -14,7 +14,7 @@ const mailSender = async (email, title, body) => {
 
     // Send email with HTML body
     let info = await transporter.sendMail({
-      from: "StudyNotion || CodeHelp - by Babbar",
+      from: "StudyVerve",
       to: `${email}`,
       subject: `${title}`,
       html: `${body}`,

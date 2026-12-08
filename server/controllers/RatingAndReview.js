@@ -11,6 +11,14 @@ exports.createRating = async (req, res) => {
     // Extract rating details from request body
     const { rating, review, courseId } = req.body;
 
+    // Validate required rating fields
+    if (!rating || !review || !courseId) {
+      return res.status(400).json({
+        success: false,
+        message: "Rating, review, and course ID are required.",
+      });
+    }
+
     // Verify the student is enrolled in the course
     const courseDetails = await Course.findOne({
       _id: courseId,
@@ -77,6 +85,14 @@ exports.getAverageRating = async (req, res) => {
   try {
     // Get course ID from request body
     const courseId = req.body.courseId;
+
+    // Validate course ID presence
+    if (!courseId) {
+      return res.status(400).json({
+        success: false,
+        message: "Course ID is required.",
+      });
+    }
 
     // Aggregate average rating across all reviews for the course
     const result = await RatingAndReview.aggregate([

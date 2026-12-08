@@ -7,9 +7,9 @@ exports.auth = async (req, res, next) => {
   try {
     // Extract token from cookies, body, or Authorization header
     const token =
-      req.cookies.token ||
-      req.body.token ||
-      req.header("Authorisation").replace("Bearer ", "");
+      req.cookies?.token ||
+      req.body?.token ||
+      req.header("Authorization")?.replace("Bearer ", "");
 
     // Reject request if token is missing
     if (!token) {

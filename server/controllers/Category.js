@@ -61,6 +61,14 @@ exports.categoryPageDetails = async (req, res) => {
   try {
     const { categoryId } = req.body;
 
+    // Validate category ID presence
+    if (!categoryId) {
+      return res.status(400).json({
+        success: false,
+        message: "Category ID is required.",
+      });
+    }
+
     // Get courses for the specified category
     const selectedCategory = await Category.findById(categoryId)
       .populate("courses")
@@ -93,11 +101,14 @@ exports.categoryPageDetails = async (req, res) => {
       differentCourses.push(...category.courses);
     }
 
-    // Get top-selling courses across all categories
+    // Get top-selling courses across all categories (by enrollment count)
     const allCategories = await Category.find().populate("courses");
     const allCourses = allCategories.flatMap((category) => category.courses);
     const mostSellingCourses = allCourses
-      .sort((a, b) => b.sold - a.sold)
+      .sort(
+        (a, b) =>
+          (b.studentsEnrolled?.length || 0) - (a.studentsEnrolled?.length || 0)
+      )
       .slice(0, 10);
 
     // Return grouped course recommendations

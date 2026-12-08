@@ -6,6 +6,7 @@ const {
   courseEnrollmentEmail,
 } = require("../mail/templates/courseEnrollmentEmail");
 const { default: mongoose } = require("mongoose");
+const crypto = require("crypto");
 
 // Capture payment and initiate the Razorpay order
 exports.capturePayment = async (req, res) => {
@@ -15,7 +16,7 @@ exports.capturePayment = async (req, res) => {
 
   // Validate course ID presence
   if (!course_id) {
-    return res.json({
+    return res.status(400).json({
       success: false,
       message: "Please provide a valid course ID.",
     });
@@ -27,7 +28,7 @@ exports.capturePayment = async (req, res) => {
     // Check if course exists
     course = await Course.findById(course_id);
     if (!course) {
-      return res.json({
+      return res.status(404).json({
         success: false,
         message: "Course not found. Please check the course ID.",
       });
@@ -36,7 +37,7 @@ exports.capturePayment = async (req, res) => {
     // Check if student is already enrolled in the course
     const uid = new mongoose.Types.ObjectId(userId);
     if (course.studentsEnrolled.includes(uid)) {
-      return res.status(200).json({
+      return res.status(400).json({
         success: false,
         message: "You are already enrolled in this course.",
       });
@@ -56,7 +57,7 @@ exports.capturePayment = async (req, res) => {
   const options = {
     amount: amount * 100,
     currency,
-    receipt: Math.random(Date.now()).toString(),
+    receipt: Date.now().toString(),
     notes: {
       courseId: course_id,
       userId,
@@ -81,7 +82,7 @@ exports.capturePayment = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-    res.json({
+    return res.status(500).json({
       success: false,
       message: "Could not initiate payment order. Please try again.",
     });
@@ -131,13 +132,23 @@ exports.verifySignature = async (req, res) => {
         { new: true }
       );
 
+      if (!enrolledStudent) {
+        return res.status(404).json({
+          success: false,
+          message: "Enrolled student account could not be found.",
+        });
+      }
+
       console.log(enrolledStudent);
 
-      // Send enrollment confirmation email
+      // Send enrollment confirmation email using template
       const emailResponse = await mailSender(
         enrolledStudent.email,
         "Course Enrollment Confirmation - StudyVerve",
-        "Congratulations! You have been successfully enrolled in your new StudyVerve course."
+        courseEnrollmentEmail(
+          enrolledCourse.courseName,
+          `${enrolledStudent.firstName} ${enrolledStudent.lastName}`
+        )
       );
 
       console.log(emailResponse);

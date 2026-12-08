@@ -76,9 +76,8 @@ exports.signup = async (req, res) => {
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create the user
-    let approved = "";
-    approved === "Instructor" ? (approved = false) : (approved = true);
+    // Set approval status (Instructors require approval)
+    let approved = accountType === "Instructor" ? false : true;
 
     // Create the Additional Profile For User
     const profileDetails = await Profile.create({
@@ -96,7 +95,7 @@ exports.signup = async (req, res) => {
       accountType: accountType,
       approved: approved,
       additionalDetails: profileDetails._id,
-      image: `https://api.dicebear.com/5.x/initials/svg?seed=${firstName} ${lastName}`,
+      image: `https://api.dicebear.com/5.x/initials/svg?seed=${firstName}${lastName}`,
     });
 
     return res.status(200).json({
@@ -183,6 +182,14 @@ exports.login = async (req, res) => {
 exports.sendotp = async (req, res) => {
   try {
     const { email } = req.body;
+
+    // Validate email presence
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email address is required to send an OTP.",
+      });
+    }
 
     // Check if user is already present
     // Find user with provided email
