@@ -10,7 +10,7 @@ export default function Navbar({ pathname, onNavigate }) {
           onClick={() => onNavigate("/")}
           className="cursor-pointer focus:outline-none"
         >
-          <img src={logoLight} alt="StudyVerve" className="h-8 w-auto" />
+          <img src={logoLight} alt="StudyNotion" className="h-8 w-auto" />
         </button>
 
         <nav aria-label="Main navigation">

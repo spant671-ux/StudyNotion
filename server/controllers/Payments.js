@@ -144,7 +144,7 @@ exports.verifySignature = async (req, res) => {
       // Send enrollment confirmation email using template
       const emailResponse = await mailSender(
         enrolledStudent.email,
-        "Course Enrollment Confirmation - StudyVerve",
+        "Course Enrollment Confirmation - StudyNotion",
         courseEnrollmentEmail(
           enrolledCourse.courseName,
           `${enrolledStudent.firstName} ${enrolledStudent.lastName}`
