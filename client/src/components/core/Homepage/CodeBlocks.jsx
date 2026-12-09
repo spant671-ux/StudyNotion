@@ -1,6 +1,6 @@
 import CTAButton from "./Button"
 import { FaArrowRight } from "react-icons/fa"
-import {TypeAnimation} from "react-type-animation"
+import { TypeAnimation } from "react-type-animation"
 
 const CodeBlocks = ({ position, heading, subheading, ctabtn1, ctabtn2, codeblock, backgroundGradient, codeColor }) => {
     return (
