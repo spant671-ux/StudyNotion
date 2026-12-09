@@ -1,3 +1,11 @@
+import { Routes, Route } from "react-router-dom";
+
 export default function App() {
-  return <h1>hello</h1>;
+  return(
+    <div>
+      <Routes>
+        <Route path = "/" element = {<Home />}
+      </Routes>
+    </div>
+  );
 }
