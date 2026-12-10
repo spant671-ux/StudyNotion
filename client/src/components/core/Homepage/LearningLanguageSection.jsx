@@ -6,7 +6,7 @@ import CTAButton from "./Button"
 
 const LearningLanguageSection = () => {
   return (
-    <div className="mt-32.5">
+    <div className="mt-32.5 mb-15">
       <div className="flex flex-col gap-5 items-center">
 
         {/* Section Heading */}
