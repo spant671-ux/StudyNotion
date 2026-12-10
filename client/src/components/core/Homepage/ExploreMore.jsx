@@ -14,9 +14,7 @@ const tabsName = [
 const ExploreMore = () => {
   const [currentTab, setCurrentTab] = useState(tabsName[0]);
   const [courses, setCourses] = useState(HomePageExplore[0].courses);
-  const [currentCard, setCurrentCard] = useState(
-    HomePageExplore[0].courses[0].heading
-  );
+  const [currentCard, setCurrentCard] = useState(HomePageExplore[0].courses[0].heading);
 
   const setMyCards = (value) => {
     setCurrentTab(value);
@@ -58,15 +56,15 @@ const ExploreMore = () => {
       </div>
 
       {/* Spacer for overlapping cards */}
-      <div className="hidden lg:block lg:h-[200px]" />
+      <div className="hidden lg:block lg:h-50" />
 
       {/* Course Cards Group */}
-      <div className="lg:absolute gap-10 justify-center lg:gap-0 flex lg:justify-between flex-wrap w-full lg:bottom-[0] lg:left-[50%] lg:translate-x-[-50%] lg:translate-y-[50%] text-black lg:mb-0 mb-7 lg:px-0 px-3">
-        {courses.map((ele, index) => {
+      <div className="lg:absolute gap-10 justify-center lg:gap-0 flex lg:justify-between flex-wrap w-full lg:bottom-0 lg:left-[50%] lg:translate-x-[-50%] lg:translate-y-[50%] text-black lg:mb-0 mb-7 lg:px-0 px-3">
+        {courses.map((element, index) => {
           return (
             <CourseCard
               key={index}
-              cardData={ele}
+              cardData={element}
               currentCard={currentCard}
               setCurrentCard={setCurrentCard}
             />
