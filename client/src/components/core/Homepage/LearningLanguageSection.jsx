@@ -1,14 +1,13 @@
-import HighlightText from "./HighlightText"
-import Know_your_progress from "../../../assets/Images/Know_your_progress.png"
-import Compare_with_others from "../../../assets/Images/Compare_with_others.png"
-import Plan_your_lesson from "../../../assets/Images/Plan_your_lessons.png"
-import CTAButton from "./Button"
+import HighlightText from "./HighlightText";
+import Know_your_progress from "../../../assets/Images/Know_your_progress.png";
+import Compare_with_others from "../../../assets/Images/Compare_with_others.png";
+import Plan_your_lesson from "../../../assets/Images/Plan_your_lessons.png";
+import CTAButton from "./Button";
 
 const LearningLanguageSection = () => {
   return (
     <div className="mt-32.5 mb-15">
       <div className="flex flex-col gap-5 items-center">
-
         {/* Section Heading */}
         <div className="text-4xl font-semibold text-center">
           Your swiss knife for
@@ -17,7 +16,8 @@ const LearningLanguageSection = () => {
 
         {/* Section Subheading */}
         <div className="text-center text-richblack-600 mx-auto text-base font-medium w-[70%]">
-          Using spin making learning multiple languages easy with 20+ languages realisitic voice-over, progress-tracking, custom schedule and more
+          Using spin making learning multiple languages easy with 20+ languages
+          realisitic voice-over, progress-tracking, custom schedule and more
         </div>
 
         {/* Overlapping Feature Preview Cards */}
@@ -47,10 +47,9 @@ const LearningLanguageSection = () => {
             <div>Learn more</div>
           </CTAButton>
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default LearningLanguageSection
+export default LearningLanguageSection;
