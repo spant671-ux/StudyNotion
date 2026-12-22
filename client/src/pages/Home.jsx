@@ -4,11 +4,15 @@ import HighlightText from "../components/core/HomePage/HighlightText";
 import CTAButton from "../components/core/HomePage/Button";
 import Banner from "../assets/Images/banner.mp4";
 import CodeBlocks from "../components/core/HomePage/CodeBlocks";
+
+// Home page landing layout
 const Home = () => {
   return (
     <div>
-        {/* Section 1 */}
+        {/* Section 1: Hero, Video Banner & Animated Code Blocks */}
         <div className="relative mx-auto flex flex-col w-11/12 items-center max-w-maxContent text-white justify-between">
+
+            {/* Become an Instructor Pill Button */}
             <Link to={"/signup"}>
             <div className="group mt-16 p-1 mx-auto rounded-full bg-richblack-800 font-bold text-richblack-200 shadow-[0_1px_0_0_rgba(255,255,255,0.25)] transition-all duration-200 hover:scale-95 hover:shadow-none w-fit">
                 <div className="flex items-center gap-2 rounded-full px-10 py-1.25 transition-all duration-200 group-hover:bg-richblack-900">
@@ -18,13 +22,18 @@ const Home = () => {
             </div>
             </Link>
 
+            {/* Hero Heading */}
             <div className="text-center text-4xl font-semibold mt-7">
                 Empower your Future with
                 <HighlightText text={"Coding Skills"} />
             </div>
+
+            {/* Hero Subheading */}
             <div className="mt-4 w-[90%] text-center text-lg font-bold text-richblack-300">
                 With our online courses, you can learn at your own pace, from anywhere in the world, and get access to a wealth of resources, including hands-on projects, quizzes, and personalised feedback from instructors.
             </div>
+
+            {/* Hero CTA Buttons */}
             <div className="flex gap-7 mt-8">
                 <CTAButton active={true} linkto={"/signup"}>
                     Learn more
@@ -33,16 +42,21 @@ const Home = () => {
                     Book a Demo
                 </CTAButton>
             </div>
+
+            {/* Hero Banner Video with Top & Bottom Glow */}
             <div className="relative mx-3 my-12">
                 {/* Top & Bottom Glow (inset horizontally so it doesn't bleed left/right) */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-3 inset-x-12 h-8 bg-blue-200/60 blur-2xl"
                 />
+
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-3 inset-x-12 h-8 bg-blue-200/60 blur-2xl"
                 />
+
+                {/* Banner Video */}
                 <video
                 className="relative shadow-[20px_20px_rgba(255,255,255)]"
                 muted
@@ -116,8 +130,11 @@ const Home = () => {
             </div>
             
         </div>
+
         {/* Section 2 */}
+
         {/* Section 3 */}
+
         {/* Footer */}
     </div>
   )
