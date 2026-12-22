@@ -121,8 +121,6 @@
   html,
   body {
     overflow-x: hidden;
-    background-color: var(--color-richblack-900);
-    color: var(--color-richblack-5);
     font-family: var(--font-inter);
   }
 }
