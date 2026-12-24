@@ -4,6 +4,10 @@ import HighlightText from "../components/core/HomePage/HighlightText";
 import CTAButton from "../components/core/HomePage/Button";
 import Banner from "../assets/Images/banner.mp4";
 import CodeBlocks from "../components/core/HomePage/CodeBlocks";
+import TimelineSection from "../components/core/HomePage/TimelineSection";
+import LearningLanguageSection from "../components/core/HomePage/LearningLanguageSection";
+import InstructorSection from "../components/core/HomePage/InstructorSection";
+import ExploreMore from "../components/core/HomePage/ExploreMore";
 import Footer from "../components/common/Footer";
 
 // Home page landing layout
@@ -16,7 +20,7 @@ const Home = () => {
         <Link to={"/signup"}>
           <div className="group mt-16 p-1 mx-auto rounded-full bg-richblack-800 font-bold text-richblack-200 shadow-[0_1px_0_0_rgba(255,255,255,0.25)] transition-all duration-200 hover:scale-95 hover:shadow-none w-fit">
             <div className="flex items-center gap-2 rounded-full px-10 py-1.25 transition-all duration-200 group-hover:bg-richblack-900">
-              <p>Become an instructor</p>
+              <p>Become an Instructor</p>
               <FaArrowRight />
             </div>
           </div>
@@ -132,6 +136,9 @@ const Home = () => {
             codeColor={"text-yellow-25"}
           />
         </div>
+
+        {/* Interactive Course Explorer */}
+        <ExploreMore />
       </div>
 
       {/* Section 2: Catalog Banner & Skills Intro */}
@@ -160,7 +167,7 @@ const Home = () => {
 
         {/* Light Section Content: Skills Intro Row */}
         <div className="mx-auto w-11/12 max-w-maxContent flex flex-col items-center justify-between gap-7">
-          <div className="flex gap-5">
+          <div className="flex gap-5 mb-10 mt-23.75">
             {/* Left Column: Heading */}
             <div className="text-4xl font-semibold w-[45%]">
               Get the skills you need for a
@@ -168,7 +175,7 @@ const Home = () => {
             </div>
 
             {/* Right Column: Description & CTA */}
-            <div className="flex flex-col gap-10 w-[40%]">
+            <div className="flex flex-col gap-10 w-[40%] items-start">
               <div className="text-[16px]">
                 The modern StudyNotion is the dictates its own terms. Today, to
                 be a competitive specialist requires more than professional
@@ -180,10 +187,23 @@ const Home = () => {
               </CTAButton>
             </div>
           </div>
+
+          <TimelineSection />
+
+          <LearningLanguageSection />
         </div>
       </div>
 
-      {/* Section 3 */}
+      {/* Section 3: Instructor & Learner Reviews */}
+      <div className="w-11/12 mx-auto max-w-maxContent flex flex-col items-center justify-between gap-8 bg-richblack-900 text-white">
+        <InstructorSection />
+
+        <h2 className="text-center text-4xl font-semibold mt-10">
+          Review from other learners
+        </h2>
+
+        {/* Review Slider */}
+      </div>
 
       {/* Footer */}
       <Footer />
