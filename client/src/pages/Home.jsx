@@ -4,6 +4,7 @@ import HighlightText from "../components/core/HomePage/HighlightText";
 import CTAButton from "../components/core/HomePage/Button";
 import Banner from "../assets/Images/banner.mp4";
 import CodeBlocks from "../components/core/HomePage/CodeBlocks";
+import Footer from "../components/common/Footer";
 
 // Home page landing layout
 const Home = () => {
@@ -133,11 +134,59 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Section 2 */}
+      {/* Section 2: Catalog Banner & Skills Intro */}
+      <div className="bg-pure-greys-5 text-richblack-700">
+        {/* Patterned SVG Background Band */}
+        <div className="homepage_bg h-77.5">
+          <div className="w-11/12 max-w-maxContent flex flex-col items-center justify-center gap-5 mx-auto">
+            {/* Spacer for overlapping cards */}
+            <div className="h-37.5"></div>
+
+            {/* Catalog CTA Buttons */}
+            <div className="flex gap-7 text-white">
+              <CTAButton active={true} linkto={"/signup"}>
+                <div className="flex items-center gap-3">
+                  Explore full catalog
+                  <FaArrowRight />
+                </div>
+              </CTAButton>
+
+              <CTAButton active={false} linkto={"/signup"}>
+                <div>Learn More</div>
+              </CTAButton>
+            </div>
+          </div>
+        </div>
+
+        {/* Light Section Content: Skills Intro Row */}
+        <div className="mx-auto w-11/12 max-w-maxContent flex flex-col items-center justify-between gap-7">
+          <div className="flex gap-5">
+            {/* Left Column: Heading */}
+            <div className="text-4xl font-semibold w-[45%]">
+              Get the skills you need for a
+              <HighlightText text={"job that is in demand"} />
+            </div>
+
+            {/* Right Column: Description & CTA */}
+            <div className="flex flex-col gap-10 w-[40%]">
+              <div className="text-[16px]">
+                The modern StudyNotion is the dictates its own terms. Today, to
+                be a competitive specialist requires more than professional
+                skills.
+              </div>
+
+              <CTAButton active={true} linkto={"/signup"}>
+                Learn more
+              </CTAButton>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Section 3 */}
 
       {/* Footer */}
+      <Footer />
     </div>
   );
 };
