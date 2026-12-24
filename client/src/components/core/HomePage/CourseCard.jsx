@@ -7,14 +7,14 @@ const CourseCard = ({ cardData, currentCard, setCurrentCard }) => {
   return (
     <div
       onClick={() => setCurrentCard(cardData?.heading)}
-      className={`w-[360px] lg:w-[30%] ${
+      className={`w-90 lg:w-[30%] ${
         isActive
           ? "bg-white shadow-[12px_12px_0_0] shadow-yellow-50"
           : "bg-richblack-800"
-      } text-richblack-25 h-[300px] box-border cursor-pointer transition-all duration-200`}
+      } text-richblack-25 h-75 box-border cursor-pointer transition-all duration-200`}
     >
       {/* Card Body: Heading & Description */}
-      <div className="border-b-[2px] border-richblack-400 border-dashed h-[80%] p-6 flex flex-col gap-3">
+      <div className="border-b-2 border-richblack-400 border-dashed h-[80%] p-6 flex flex-col gap-3">
         <div
           className={`${
             isActive ? "text-richblack-800" : "text-richblack-25"
