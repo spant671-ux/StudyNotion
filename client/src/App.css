@@ -1,3 +1,6 @@
+/* Custom styles (Tailwind v4 is loaded in index.css) */
+
+/* Grid SVG background for Home page Section 2 CTA band */
 .homepage_bg {
-    background: url("./assets/Images/bghome.svg");
+  background: url("./assets/Images/bghome.svg");
 }
